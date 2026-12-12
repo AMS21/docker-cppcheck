@@ -2,11 +2,13 @@ FROM debian:stable-slim AS builder
 
 ARG VERSION=main
 
-RUN apt update
-RUN apt install --no-install-recommends -y git g++ make python3 python-is-python3 ca-certificates wget bzip2
+ENV DEBIAN_FRONTEND=noninteractive
 
-# Build PCRE from source since debian now only supports PCRE2, which is not compatible with cppcheck
-RUN wget -q https://unlimited.dl.sourceforge.net/project/pcre/pcre/8.45/pcre-8.45.tar.bz2?viasf=1 -O pcre-8.45.tar.bz2
+RUN apt update
+RUN apt install --no-install-recommends -y bzip2 ca-certificates g++ git make python-is-python3 python3 wget
+
+# Build both PCRE1 and PCRE2 from source with static linking
+RUN wget -q https://unlimited.dl.sourceforge.net/project/pcre/pcre/8.45/pcre-8.45.tar.bz2 -O pcre-8.45.tar.bz2
 RUN tar xjf pcre-8.45.tar.bz2
 WORKDIR /pcre-8.45
 RUN ./configure \
@@ -18,6 +20,17 @@ RUN ./configure \
     --disable-pcregrep-libz \
     --disable-pcregrep-libbz2 \
     --disable-pcretest-libreadline
+RUN make -j$(nproc) install
+WORKDIR /
+
+RUN wget -q https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2 -O pcre2-10.49.tar.bz2
+RUN tar xjf pcre2-10.49.tar.bz2
+WORKDIR /pcre2-10.49
+RUN ./configure \
+    CFLAGS="-O3 -DNDEBUG -w -flto=$(nproc) -pipe" \
+    --prefix=/usr \
+    --disable-shared \
+    --enable-static
 RUN make -j$(nproc) install
 WORKDIR /
 

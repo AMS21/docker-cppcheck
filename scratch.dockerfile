@@ -3,7 +3,7 @@ FROM alpine:3.24 AS builder
 ARG VERSION=main
 
 RUN apk update
-RUN apk add --no-cache git g++ libstdc++ make pcre pcre-dev pcre-static python3
+RUN apk add --no-cache g++ git libstdc++ make pcre pcre-dev pcre-static pcre2 pcre2-dev pcre2-static python3
 
 RUN git clone --depth 1 --branch "${VERSION}" https://github.com/cppcheck-opensource/cppcheck.git
 WORKDIR /cppcheck
