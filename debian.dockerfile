@@ -3,14 +3,16 @@ FROM debian:stable-slim AS builder
 ARG VERSION=main
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV PCRE1_VERSION=8.45
+ENV PCRE2_VERSION=10.50
 
 RUN apt update
 RUN apt install --no-install-recommends -y bzip2 ca-certificates g++ git make python-is-python3 python3 wget
 
 # Build both PCRE1 and PCRE2 from source with static linking
-RUN wget -q https://unlimited.dl.sourceforge.net/project/pcre/pcre/8.45/pcre-8.45.tar.bz2 -O pcre-8.45.tar.bz2
-RUN tar xjf pcre-8.45.tar.bz2
-WORKDIR /pcre-8.45
+RUN wget -q https://unlimited.dl.sourceforge.net/project/pcre/pcre/${PCRE1_VERSION}/pcre-${PCRE1_VERSION}.tar.bz2 -O pcre-${PCRE1_VERSION}.tar.bz2
+RUN tar xjf pcre-${PCRE1_VERSION}.tar.bz2
+WORKDIR /pcre-${PCRE1_VERSION}
 RUN ./configure \
     CFLAGS="-O3 -DNDEBUG -w -flto=$(nproc) -pipe" \
     --prefix=/usr \
@@ -23,9 +25,9 @@ RUN ./configure \
 RUN make -j$(nproc) install
 WORKDIR /
 
-RUN wget -q https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2 -O pcre2-10.49.tar.bz2
-RUN tar xjf pcre2-10.49.tar.bz2
-WORKDIR /pcre2-10.49
+RUN wget -q https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${PCRE2_VERSION}/pcre2-${PCRE2_VERSION}.tar.bz2 -O pcre2-${PCRE2_VERSION}.tar.bz2
+RUN tar xjf pcre2-${PCRE2_VERSION}.tar.bz2
+WORKDIR /pcre2-${PCRE2_VERSION}
 RUN ./configure \
     CFLAGS="-O3 -DNDEBUG -w -flto=$(nproc) -pipe" \
     --prefix=/usr \
